@@ -7,7 +7,7 @@ const CACHE = 'ma-compta-shell';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'theme.css', 'style.css',
-  'app.js', 'config.js', 'crypto.js', 'db.js', 'recurring.js', 'stats.js', 'util.js', 'vault.js',
+  'app.js', 'aide.js', 'config.js', 'crypto.js', 'db.js', 'recurring.js', 'stats.js', 'util.js', 'vault.js',
   'icon-180.png', 'icon-192.png', 'icon-512.png',
 ];
 

@@ -8,6 +8,7 @@ import {
 import { APP_NAME, APP_VERSION, ACCOUNT_TYPES, FREQUENCIES, FAMILY_KINDS, LOCK_CHOICES, PALETTE } from './config.js';
 import { aggregate, balances, maps, live, emptyStat } from './stats.js';
 import { generate, nextDate, remainingInfo } from './recurring.js';
+import { GUIDE_HTML } from './aide.js';
 
 const root = document.getElementById('root');
 const sheetRoot = document.getElementById('sheet');
@@ -552,6 +553,7 @@ function viewReglages() {
     <button class="btn" data-act="sync-pull">1. Récupérer et fusionner le fichier</button>
     <button class="btn primary" data-act="sync-push">2. Envoyer le fichier à jour (iCloud Drive)</button>
     <input type="file" id="file-merge" hidden accept=".json,application/json,text/plain"></section>
+  <section class="card"><h2>Aide</h2><button class="btn" data-act="help">Guide d’utilisation</button></section>
   <p class="foot">${APP_NAME} ${APP_VERSION}</p>`;
 }
 
@@ -1101,6 +1103,7 @@ function onClick(e) {
     case 'export-csv': doExportCSV(); break;
     case 'backup': doBackup(); break;
     case 'restore': $('#file-restore').click(); break;
+    case 'help': openSheet(`${sheetHead('Guide d’utilisation')}<div class="guide">${GUIDE_HTML}</div>`); break;
     case 'sync-pull': $('#file-merge').click(); break;
     case 'sync-push': doSyncPush(); break;
     case 'wipe': doWipe(); break;
