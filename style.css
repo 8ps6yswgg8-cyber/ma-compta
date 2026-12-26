@@ -186,3 +186,16 @@ button.chk svg { width: 28px; height: 28px; }
 .st-pending { color: var(--muted); }
 .st-done { color: var(--pos); }
 .st-invalid { color: var(--neg); }
+
+/* Affichage iPhone : sous Safari iOS, un champ de date a une largeur propre et déborde d'une colonne « 1fr ».
+   Les colonnes ne peuvent plus être élargies par leur contenu, et les champs de date sont contraints à leur colonne. */
+.grid2, .kpis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.toolbar { grid-template-columns: minmax(0, 1fr) auto; }
+.grid2 > *, .kpis > * { min-width: 0; }
+label { min-width: 0; }
+input, select { min-width: 0; max-width: 100%; }
+input[type="date"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; text-align: left; line-height: 1.2; }
+input[type="date"]::-webkit-date-and-time-value { text-align: left; min-width: 0; }
+input[type="date"]::-webkit-datetime-edit { padding: 0; }
+
+.grid2 { align-items: end; }

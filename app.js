@@ -751,7 +751,7 @@ function openRecSheet(id) {
   openSheet(`${sheetHead(existing ? 'Modifier l’échéancier' : 'Nouvel échéancier')}
   <form id="f" class="stack" autocomplete="off">
     <div class="seg">${[['debit', 'Dépense'], ['credit', 'Revenu']].map(([v, l]) => `<label><input type="radio" name="type" value="${v}" ${r.type === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
-    <label>Description<input id="f-label" value="${esc(r.label)}" placeholder="Ex. Crédit auto, Netflix, Assurance habitation" required></label>
+    <label>Description<input id="f-label" value="${esc(r.label)}" placeholder="Ex. Crédit auto, Netflix" required></label>
     <div class="grid2">
       <label>Montant<input id="f-amount" inputmode="decimal" placeholder="0,00" value="${r.amount ? centsToInput(r.amount) : ''}" required></label>
       <label>Périodicité<select id="f-every">${FREQUENCIES.map((f) => `<option value="${f.v}" ${freqKey(r) === f.v ? 'selected' : ''}>${f.l}</option>`).join('')}</select></label>
