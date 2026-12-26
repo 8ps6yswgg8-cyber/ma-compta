@@ -379,6 +379,25 @@ function viewSynthese() {
 // ======================================================================
 // Vue : Opérations
 // ======================================================================
+const OP_STATES = {
+  pending: ['En attente', '<circle cx="12" cy="12" r="9"/>'],
+  done: ['Validée', '<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M7.5 12.5l3 3 6-6.5" stroke="var(--card)"/>'],
+  invalid: ['Invalidée', '<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M9 9l6 6M15 9l-6 6" stroke="var(--card)"/>'],
+};
+
+// Validée → invalidée → en attente → validée
+async function cycleOp(id) {
+  const d = V.getData();
+  const op = d.ops.find((o) => o.id === id);
+  if (!op) return;
+  if (op.invalid) { op.invalid = false; op.done = false; }
+  else if (op.done) { op.invalid = true; op.done = false; }
+  else { op.done = true; op.invalid = false; }
+  op.updatedAt = Date.now();
+  await V.commit();
+  refreshOpList();
+}
+
 function opRow(o, m, multi) {
   const f = m.fam.get(o.familyId);
   const sub = f && f.subs.find((x) => x.id === o.subId);
@@ -390,9 +409,10 @@ function opRow(o, m, multi) {
   const parts = o.type === 'transfer'
     ? ['Virement', `${accName(m, o.accountId)} → ${accName(m, o.toAccountId)}`]
     : [f ? f.name + (sub ? ' › ' + sub.name : '') : 'Non classé', o.place, multi ? accName(m, o.accountId) : '', o.recurringId ? 'Échéancier' : ''];
+  const st = o.invalid ? 'invalid' : o.done ? 'done' : 'pending';
   if (o.invalid) parts.unshift('Invalidée');
   return `<div class="op ${o.invalid ? 'invalid' : o.done ? '' : 'todo'}" data-act="op-edit" data-id="${o.id}">
-    <label class="chk"><input type="checkbox" data-act="op-done" data-id="${o.id}" ${o.done && !o.invalid ? 'checked' : ''} ${o.invalid ? 'disabled' : ''} aria-label="Opération réalisée"></label>
+    <button type="button" class="chk st-${st}" data-act="op-cycle" data-id="${o.id}" aria-label="${OP_STATES[st][0]} : toucher pour changer l’état" title="${OP_STATES[st][0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${OP_STATES[st][1]}</svg></button>
     <div class="op-main"><div class="op-label">${esc(o.label)}</div><div class="op-sub">${parts.filter(Boolean).map(esc).join(' · ')}</div></div>
     <div class="op-amt ${cls}">${sign}${amt}</div></div>`;
 }
@@ -1085,7 +1105,7 @@ async function doWipe() {
 // Événements
 // ======================================================================
 function onClick(e) {
-  if (e.target.closest('.chk')) return;
+  if (e.target.closest('.chk') && !e.target.closest('[data-act=op-cycle]')) return;
   const el = e.target.closest('[data-act]');
   if (!el || !V.isUnlocked()) return;
   const id = el.dataset.id;
@@ -1094,6 +1114,7 @@ function onClick(e) {
     case 'm-prev': ui.month = addMonths(ui.month, -1); render(false); break;
     case 'm-next': ui.month = addMonths(ui.month, 1); render(false); break;
     case 'm-now': ui.month = monthKey(todayStr()); render(false); break;
+    case 'op-cycle': cycleOp(id); break;
     case 'op-new': openOpSheet(null); break;
     case 'op-edit': openOpSheet(id); break;
     case 'transfer-new': openOpSheet(null, { type: 'transfer' }); break;
@@ -1126,15 +1147,7 @@ async function onChange(e) {
   if (!V.isUnlocked()) return;
   const d = V.getData();
   const act = t.dataset && t.dataset.act;
-  if (act === 'op-done') {
-    const op = d.ops.find((o) => o.id === t.dataset.id);
-    if (op) {
-      op.done = t.checked;
-      op.updatedAt = Date.now();
-      await V.commit();
-      refreshOpList();
-    }
-  } else if (act === 'rec-toggle') {
+  if (act === 'rec-toggle') {
     const r = d.recurrings.find((x) => x.id === t.dataset.id);
     if (r) {
       r.active = t.checked;

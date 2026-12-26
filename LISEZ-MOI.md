@@ -73,6 +73,7 @@ Vos données sont séparées du code : mettre à jour les fichiers ne les efface
 
 ## 9. Comprendre et recaler le solde d'un compte
 
+- Dans la liste des opérations, touchez le **rond à gauche** d'une opération pour changer son état : 1er toucher = **validée** (✓, l'opération a eu lieu), 2e toucher = **invalidée** (✕, annulée : elle reste affichée, barrée, mais n'est plus comptée), 3e toucher = **en attente** (rond vide), puis le cycle recommence. Toucher le reste de la ligne ouvre l'opération pour la modifier.
 - Le solde **réalisé** d'un compte = solde initial + opérations **cochées**. Le solde **prévu** = solde initial + **toutes** les opérations, cochées ou non, y compris celles à venir.
 - Dans la Synthèse, **Solde fin de mois (prévu)** = total de vos comptes actifs (soldes initiaux inclus) après toutes les opérations du mois, cochées ou non. La ligne « début de mois » donne le total avant les opérations du mois. Les indicateurs Revenus, Dépenses et Reste à vivre, eux, ne portent que sur les mouvements du mois.
 - Les échéanciers créent leurs opérations dès le début du mois, y compris celles dont la date est déjà passée. Si elles sont déjà passées en banque, cochez-les.

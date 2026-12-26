@@ -179,3 +179,10 @@ label > input, label > select { margin-top: 4px; color: var(--text); }
 .guide table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 14px; }
 .guide th, .guide td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
 .guide th { background: var(--card); }
+
+/* Rond d'état d'une opération : en attente, validée, invalidée */
+button.chk { background: none; border: 0; min-width: 52px; min-height: 52px; justify-content: center; }
+button.chk svg { width: 28px; height: 28px; }
+.st-pending { color: var(--muted); }
+.st-done { color: var(--pos); }
+.st-invalid { color: var(--neg); }
