@@ -6,7 +6,7 @@ import {
   setCurrency, fmtLongDate, fmtShortDate, slug,
 } from './util.js';
 import { APP_NAME, APP_VERSION, ACCOUNT_TYPES, FREQUENCIES, FAMILY_KINDS, LOCK_CHOICES, PALETTE } from './config.js';
-import { aggregate, balances, maps, live, emptyStat } from './stats.js';
+import { aggregate, balances, maps, live, emptyStat, totalBalanceAt } from './stats.js';
 import { generate, nextDate, remainingInfo, freqKey, freqFields } from './recurring.js';
 import { GUIDE_HTML } from './aide.js';
 
@@ -331,7 +331,8 @@ function viewSynthese() {
   const agg = aggregate(d);
   const m = maps(d);
   const s = agg.get(ui.month) || emptyStat();
-  const solde = s.rev - s.dep - s.sav;
+  const endBal = totalBalanceAt(d, ui.month);
+  const startBal = totalBalanceAt(d, addMonths(ui.month, -1));
   const reste = s.rev - s.fixed;
   const taux = s.rev > 0 ? Math.round((Math.max(s.sav, 0) / s.rev) * 100) : null;
 
@@ -361,7 +362,7 @@ function viewSynthese() {
     <div class="card kpi"><div class="kpi-label">Revenus</div><div class="kpi-value pos">${fmt(s.rev)}</div><div class="kpi-sub">dont réalisé ${fmt(s.revDone)}</div></div>
     <div class="card kpi"><div class="kpi-label">Dépenses</div><div class="kpi-value neg">${fmt(s.dep)}</div><div class="kpi-sub">dont réalisé ${fmt(s.depDone)}</div></div>
     <div class="card kpi"><div class="kpi-label">Épargné / placé</div><div class="kpi-value sav">${fmt(s.sav)}</div><div class="kpi-sub">${taux === null ? 'Taux d’épargne : —' : `Taux d’épargne : ${taux} %`}</div></div>
-    <div class="card kpi"><div class="kpi-label">Solde du mois</div><div class="kpi-value ${solde < 0 ? 'neg' : 'pos'}">${fmt(solde)}</div><div class="kpi-sub">revenus − dépenses − épargne</div></div>
+    <div class="card kpi"><div class="kpi-label">Solde fin de mois (prévu)</div><div class="kpi-value ${endBal < 0 ? 'neg' : 'pos'}">${fmt(endBal)}</div><div class="kpi-sub">début de mois : ${fmt(startBal)}</div></div>
   </div>
   <section class="card"><h2>Reste à vivre</h2>
     <div class="big ${reste < 0 ? 'neg' : 'pos'}">${fmt(reste)}</div>
@@ -815,6 +816,8 @@ function openAccSheet(id) {
     <label>Type<select id="f-type">${Object.entries(ACCOUNT_TYPES).map(([k, l]) => `<option value="${k}" ${a.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label>Solde initial<input id="f-init" inputmode="decimal" value="${centsToInput(a.initial)}"></label>
     <p class="hint">Le solde initial est le solde du compte avant votre première opération saisie. Les comptes de type Épargne ou Placement comptent comme « épargné » lors d’un virement.</p>
+    ${existing ? `<label>Recaler sur le solde réel de ma banque (facultatif)<input id="f-real" inputmode="decimal" placeholder="Ex. 1 250,00"></label>
+    <p class="hint">Cochez d’abord les opérations déjà passées en banque, puis saisissez le solde affiché par votre banque : le solde initial est recalculé pour que le solde « réalisé » soit identique.</p>` : ''}
     ${existing ? `<label class="check"><input type="checkbox" id="f-arch" ${a.archived ? 'checked' : ''}> Archiver (masquer dans les listes)</label>` : ''}
     <p class="err" id="err" role="alert"></p>
     <div class="row"><button class="btn primary">Enregistrer</button>${canDelete ? '<button class="btn danger" type="button" id="del">Supprimer</button>' : ''}</div>
@@ -822,9 +825,16 @@ function openAccSheet(id) {
     $('#f', el).onsubmit = async (e) => {
       e.preventDefault();
       const name = $('#f-name', el).value.trim();
-      const initial = parseAmount($('#f-init', el).value || '0');
+      let initial = parseAmount($('#f-init', el).value || '0');
       if (!name) return setErr('Indiquez un nom.');
       if (Number.isNaN(initial)) return setErr('Solde initial invalide.');
+      const realRaw = existing ? $('#f-real', el).value.trim() : '';
+      if (realRaw) {
+        const real = parseAmount(realRaw);
+        if (Number.isNaN(real)) return setErr('Solde réel invalide.');
+        // apport des opérations cochées = solde réalisé − solde initial actuel
+        initial = real - (balances(d).get(id).done - existing.initial);
+      }
       const rec = { name, type: $('#f-type', el).value, initial, archived: existing ? $('#f-arch', el).checked : false, updatedAt: Date.now() };
       if (existing) Object.assign(existing, rec);
       else d.accounts.push({ ...rec, id: uid(), createdAt: Date.now() });

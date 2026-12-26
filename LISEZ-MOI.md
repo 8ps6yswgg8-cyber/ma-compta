@@ -46,7 +46,7 @@ Pour modifier l'application plus tard : remplacez le fichier concerné dans le d
 
 ## 6. Sauvegardes : à faire régulièrement
 
-**Chaque appareil a sa propre copie des données** : la section 9 explique comment les garder à jour.
+**Chaque appareil a sa propre copie des données** : la section 10 explique comment les garder à jour.
 
 - Réglages > Données > **Sauvegarde chiffrée** : produit un fichier. Sur iPhone/iPad, choisissez « Enregistrer dans Fichiers » (iCloud Drive). Le fichier est chiffré par votre code.
 - **Restaurer une sauvegarde** : sur un autre appareil (ou après réinstallation), importez le fichier et saisissez le code qui le protégeait.
@@ -71,7 +71,15 @@ Vos données sont séparées du code : mettre à jour les fichiers ne les efface
 - Un échéancier avec date de fin (crédit) affiche le nombre d'échéances restantes et le total restant.
 - **À venir** : synchronisation automatique (sans geste manuel) et déverrouillage par Face ID.
 
-## 9. Synchroniser iPhone, iPad et MacBook (manuel, via iCloud Drive)
+## 9. Comprendre et recaler le solde d'un compte
+
+- Le solde **réalisé** d'un compte = solde initial + opérations **cochées**. Le solde **prévu** = solde initial + **toutes** les opérations, cochées ou non, y compris celles à venir.
+- Dans la Synthèse, **Solde fin de mois (prévu)** = total de vos comptes actifs (soldes initiaux inclus) après toutes les opérations du mois, cochées ou non. La ligne « début de mois » donne le total avant les opérations du mois. Les indicateurs Revenus, Dépenses et Reste à vivre, eux, ne portent que sur les mouvements du mois.
+- Les échéanciers créent leurs opérations dès le début du mois, y compris celles dont la date est déjà passée. Si elles sont déjà passées en banque, cochez-les.
+- Pour caler un compte sur votre banque : 1) cochez toutes les opérations déjà passées en banque ; 2) Comptes > touchez le compte > **Recaler sur le solde réel de ma banque**, saisissez le solde affiché par votre banque, puis Enregistrer. Le solde initial est recalculé automatiquement.
+- À refaire si vous constatez un écart durable avec votre banque (opération oubliée, frais non saisis).
+
+## 10. Synchroniser iPhone, iPad et MacBook (manuel, via iCloud Drive)
 
 Le principe : un fichier chiffré `ma-compta-sync.json` placé dans iCloud Drive. Chaque appareil le **fusionne** avec ses propres données (rien n'est écrasé), puis le réenregistre à jour. Les ajouts, modifications et suppressions des deux côtés sont conservés ; en cas de modification de la même opération sur deux appareils, la plus récente l'emporte.
 

@@ -94,3 +94,23 @@ export function balances(d) {
   }
   return out;
 }
+
+// Solde total des comptes actifs (non archivés) à la fin du mois `key` (AAAA-MM) :
+// soldes initiaux + toutes les opérations jusqu'à ce mois inclus, cochées ou non, hors invalidées.
+export function totalBalanceAt(d, key) {
+  const active = new Set(d.accounts.filter((a) => !a.deleted && !a.archived).map((a) => a.id));
+  let t = 0;
+  for (const a of d.accounts) if (active.has(a.id)) t += a.initial || 0;
+  for (const op of d.ops) {
+    if (op.deleted || op.invalid || monthKey(op.date) > key) continue;
+    if (op.type === 'credit') {
+      if (active.has(op.accountId)) t += op.amount;
+    } else if (op.type === 'debit') {
+      if (active.has(op.accountId)) t -= op.amount;
+    } else if (op.type === 'transfer') {
+      if (active.has(op.accountId)) t -= op.amount;
+      if (active.has(op.toAccountId)) t += op.amount;
+    }
+  }
+  return t;
+}
