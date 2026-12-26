@@ -67,7 +67,7 @@ Vos données sont séparées du code : mettre à jour les fichiers ne les efface
 
 ## 8. Fonctionnement des échéanciers et limites actuelles
 
-- Les opérations d'un échéancier sont créées au début de chaque mois, à l'ouverture de l'application, à leur date d'échéance, non cochées. Aucune n'est créée à l'avance pour les mois futurs.
+- Les opérations d'un échéancier sont créées au début de chaque mois, à l'ouverture de l'application, à leur date d'échéance, non cochées. Aucune n'est créée à l'avance pour les mois futurs. Pour un échéancier hebdomadaire ou toutes les 2 semaines, toutes les occurrences du mois (4 ou 5) sont créées d'un coup, chacune à sa date.
 - Un échéancier avec date de fin (crédit) affiche le nombre d'échéances restantes et le total restant.
 - **À venir** : synchronisation automatique (sans geste manuel) et déverrouillage par Face ID.
 

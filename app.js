@@ -7,7 +7,7 @@ import {
 } from './util.js';
 import { APP_NAME, APP_VERSION, ACCOUNT_TYPES, FREQUENCIES, FAMILY_KINDS, LOCK_CHOICES, PALETTE } from './config.js';
 import { aggregate, balances, maps, live, emptyStat } from './stats.js';
-import { generate, nextDate, remainingInfo } from './recurring.js';
+import { generate, nextDate, remainingInfo, freqKey, freqFields } from './recurring.js';
 import { GUIDE_HTML } from './aide.js';
 
 const root = document.getElementById('root');
@@ -461,11 +461,11 @@ function viewEcheances() {
   const m = maps(d);
   const today = todayStr();
   const recs = live(d.recurrings).sort((a, b) => (b.active !== false) - (a.active !== false) || a.label.localeCompare(b.label, 'fr'));
-  const freq = (n) => (FREQUENCIES.find((f) => f.v === n) || { l: `Tous les ${n} mois` }).l;
+  const freq = (r) => (FREQUENCIES.find((f) => f.v === freqKey(r)) || { l: 'Mensuelle' }).l;
   let monthly = 0;
   for (const r of recs) {
     const ended = r.endDate && r.endDate < today;
-    if (r.active !== false && !ended && r.type === 'debit') monthly += r.amount / (r.everyMonths || 1);
+    if (r.active !== false && !ended && r.type === 'debit') monthly += r.everyWeeks ? (r.amount * 52) / 12 / r.everyWeeks : r.amount / (r.everyMonths || 1);
   }
   const rows = recs.map((r) => {
     const f = m.fam.get(r.familyId);
@@ -478,12 +478,12 @@ function viewEcheances() {
       r.endDate ? `Fin : ${fmtShortDate(r.endDate)}${rem && !ended ? ` · reste ${rem.count} (≈ ${fmt(rem.total)})` : ''}` : 'Sans date de fin',
     ].filter(Boolean).join(' · ');
     return `<div class="card rec ${r.active === false || ended ? 'off' : ''}" data-act="rec-edit" data-id="${r.id}">
-      <div class="rec-top"><div><b>${esc(r.label)}</b><div class="op-sub">${[f ? f.name + (sub ? ' › ' + sub.name : '') : 'Non classé', accName(m, r.accountId), freq(r.everyMonths)].map(esc).join(' · ')}</div></div>
+      <div class="rec-top"><div><b>${esc(r.label)}</b><div class="op-sub">${[f ? f.name + (sub ? ' › ' + sub.name : '') : 'Non classé', accName(m, r.accountId), freq(r)].map(esc).join(' · ')}</div></div>
       <div class="op-amt ${r.type === 'credit' ? 'pos' : 'neg'}">${r.type === 'credit' ? '+' : '−'}${fmt(r.amount)}</div></div>
       <div class="rec-meta">${esc(meta)}</div>
       <label class="chk switch"><input type="checkbox" data-act="rec-toggle" data-id="${r.id}" ${r.active !== false ? 'checked' : ''}> Active</label></div>`;
   }).join('');
-  return `<p class="note">Les opérations d'un échéancier sont créées au début de chaque mois (à l'ouverture de l'application), à leur date d'échéance, non cochées. Vous les cochez une fois réalisées.</p>
+  return `<p class="note">Les opérations d'un échéancier sont créées au début de chaque mois (à l'ouverture de l'application), à leur date d'échéance, non cochées (toutes les occurrences du mois pour un échéancier hebdomadaire). Vous les cochez une fois réalisées.</p>
     <div class="card"><div class="kpi-label">Charge mensuelle moyenne des échéances (dépenses)</div><div class="big neg">${fmt(Math.round(monthly))}</div></div>
     ${rows || '<p class="muted empty">Aucun échéancier. Ajoutez vos abonnements, crédits, assurances, loyers, salaires…</p>'}
     <button class="btn primary block" data-act="rec-new">+ Nouvel échéancier</button>`;
@@ -733,7 +733,7 @@ function openRecSheet(id) {
     <label>Description<input id="f-label" value="${esc(r.label)}" placeholder="Ex. Crédit auto, Netflix, Assurance habitation" required></label>
     <div class="grid2">
       <label>Montant<input id="f-amount" inputmode="decimal" placeholder="0,00" value="${r.amount ? centsToInput(r.amount) : ''}" required></label>
-      <label>Périodicité<select id="f-every">${FREQUENCIES.map((f) => `<option value="${f.v}" ${r.everyMonths === f.v ? 'selected' : ''}>${f.l}</option>`).join('')}</select></label>
+      <label>Périodicité<select id="f-every">${FREQUENCIES.map((f) => `<option value="${f.v}" ${freqKey(r) === f.v ? 'selected' : ''}>${f.l}</option>`).join('')}</select></label>
     </div>
     <div class="grid2">
       <label>Première échéance<input type="date" id="f-start" value="${r.startDate}" required></label>
@@ -742,7 +742,7 @@ function openRecSheet(id) {
     <label>Compte<select id="f-acc">${accOptions(d, r.accountId)}</select></label>
     <div class="grid2"><label>Famille<select id="f-fam"></select></label><label>Sous-catégorie<select id="f-sub"></select></label></div>
     <label>Lieu<input id="f-place" value="${esc(r.place || '')}"></label>
-    ${existing ? '<p class="hint">Les modifications s’appliquent aussi aux opérations non cochées du mois en cours et des mois suivants.</p>' : ''}
+    ${existing ? '<p class="hint">Les modifications s’appliquent aussi aux opérations non cochées du mois en cours et des mois suivants. Si vous changez la périodicité ou les dates, supprimez au besoin les opérations déjà créées du mois en cours.</p>' : ''}
     <p class="err" id="err" role="alert"></p>
     <div class="row"><button class="btn primary" type="submit">Enregistrer</button>${existing ? '<button class="btn danger" type="button" id="del">Supprimer</button>' : ''}</div>
   </form>`, (el) => {
@@ -766,7 +766,7 @@ function openRecSheet(id) {
         familyId: $('#f-fam', el).value,
         subId: $('#f-sub', el).value,
         place: $('#f-place', el).value.trim(),
-        everyMonths: Number($('#f-every', el).value),
+        ...freqFields($('#f-every', el).value),
         startDate, endDate,
         updatedAt: Date.now(),
       };

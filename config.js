@@ -21,11 +21,13 @@ export const ACCOUNT_TYPES = {
 export const SAVINGS_ACCOUNT_TYPES = ['epargne', 'placement'];
 
 export const FREQUENCIES = [
-  { v: 1, l: 'Mensuelle' },
-  { v: 2, l: 'Tous les 2 mois' },
-  { v: 3, l: 'Trimestrielle' },
-  { v: 6, l: 'Semestrielle' },
-  { v: 12, l: 'Annuelle' },
+  { v: 'w1', l: 'Hebdomadaire' },
+  { v: 'w2', l: 'Toutes les 2 semaines' },
+  { v: 'm1', l: 'Mensuelle' },
+  { v: 'm2', l: 'Tous les 2 mois' },
+  { v: 'm3', l: 'Trimestrielle' },
+  { v: 'm6', l: 'Semestrielle' },
+  { v: 'm12', l: 'Annuelle' },
 ];
 
 export const FAMILY_KINDS = {
